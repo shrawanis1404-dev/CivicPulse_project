@@ -1,0 +1,350 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CivicPulse - Home</title>
+    <link rel="stylesheet" href="home.css">
+</head>
+<body>
+
+<!-- Header -->
+<header>
+    <div class="logo">
+        <svg width="48" height="48" viewBox="0 0 48 48"
+             fill="none" stroke="#087052" stroke-width="3"
+             stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 39C7 17 19 5 41 5C42 26 30 39 7 39Z"/>
+            <path d="M7 41L31 17"/>
+        </svg>
+        <h2>Civic<span>Pulse</span></h2>
+    </div>
+
+    <div class="header-buttons">
+
+        <!-- Register: visible when logged out -->
+        <a href="register.html" class="register-btn" id="registerBtn">
+            <svg width="17" height="17" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M19 8v6M22 11h-6"/>
+            </svg>
+            Register
+        </a>
+
+        <!-- User profile and Logout: visible after login -->
+        <div class="user-section" id="userSection" style="display: none;">
+
+            <div class="user-profile">
+                <div class="user-icon" id="userIcon">U</div>
+                <span id="userName">User</span>
+            </div>
+
+            <button type="button" class="logout-btn" id="logoutBtn">
+                <svg width="17" height="17" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                    <path d="M16 17l5-5-5-5"/>
+                    <path d="M21 12H9"/>
+                </svg>
+                Log out
+            </button>
+
+        </div>
+    </div>
+</header>
+
+<!-- Navigation -->
+<nav>
+    <a href="index.html" class="active">
+        <svg viewBox="0 0 24 24">
+            <rect x="3" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/>
+            <rect x="14" y="14" width="7" height="7" rx="1"/>
+        </svg>
+        Home
+    </a>
+
+    <a href="complaints.html">
+        <svg viewBox="0 0 24 24">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <path d="M14 2v6h6M8 13h8M8 17h8"/>
+        </svg>
+        My Complaints
+    </a>
+
+    <a href="map.html">
+        <svg viewBox="0 0 24 24">
+            <path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/>
+            <path d="M9 3v15M15 6v15"/>
+        </svg>
+        Map
+    </a>
+
+    <a href="impact.html">
+        <svg viewBox="0 0 24 24">
+            <path d="M3 3v18h18"/>
+            <path d="m7 14 4-4 4 3 6-7"/>
+        </svg>
+        Impact
+    </a>
+</nav>
+
+<main>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div>
+            <h1>Report and track local issues</h1>
+            <p>Take a photo, pin the location, and follow your report.</p>
+
+            <a href="report.html" class="report-btn">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 5v14M5 12h14"/>
+                </svg>
+                Report an issue
+            </a>
+        </div>
+
+        <div class="illustration">
+            <svg viewBox="0 0 320 170" width="300">
+                <circle cx="170" cy="75" r="70" fill="#dcebdd"/>
+
+                <rect x="70" y="70" width="65" height="100" fill="#83b69e"/>
+                <rect x="140" y="25" width="65" height="145" fill="#b0cbbb"/>
+                <rect x="210" y="90" width="65" height="80" fill="#4e8a70"/>
+
+                <g fill="#edf5eb">
+                    <path d="M83 85h12v12H83zM108 85h12v12h-12z"/>
+                    <path d="M83 112h12v12H83zM108 112h12v12h-12z"/>
+                    <path d="M153 42h12v12h-12zM180 42h12v12h-12z"/>
+                    <path d="M153 70h12v12h-12zM180 70h12v12h-12z"/>
+                    <path d="M153 98h12v12h-12zM180 98h12v12h-12z"/>
+                    <path d="M223 105h12v12h-12zM248 105h12v12h-12z"/>
+                    <path d="M223 132h12v12h-12zM248 132h12v12h-12z"/>
+                </g>
+
+                <circle cx="30" cy="110" r="22" fill="#91b68c"/>
+                <path d="M30 132v38M20 170h20" stroke="#849b7a" stroke-width="4"/>
+
+                <circle cx="292" cy="105" r="23" fill="#91b68c"/>
+                <path d="M292 128v42M282 170h20" stroke="#849b7a" stroke-width="4"/>
+
+                <circle cx="245" cy="20" r="18" fill="white"/>
+                <path d="M237 20l6 6 11-13" stroke="#287c5b"
+                      stroke-width="3" fill="none"/>
+                <path d="M5 170h310" stroke="#9db9a1" stroke-width="3"/>
+            </svg>
+        </div>
+    </section>
+
+    <!-- Statistics -->
+    <section class="stats">
+
+        <div class="stat">
+            <div class="stat-label">
+                <svg viewBox="0 0 24 24">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <path d="M14 2v6h6M8 13h8"/>
+                </svg>
+                <span>All complaints</span>
+            </div>
+            <h2 id="total">0</h2>
+        </div>
+
+        <div class="stat">
+            <div class="stat-label">
+                <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M12 7v5l3 2"/>
+                </svg>
+                <span>Under review</span>
+            </div>
+            <h2 id="review">0</h2>
+        </div>
+
+        <div class="stat">
+            <div class="stat-label">
+                <svg viewBox="0 0 24 24">
+                    <path d="M4 19V5M4 19h17"/>
+                    <path d="M8 15v-4M13 15V7M18 15V3"/>
+                </svg>
+                <span>In progress</span>
+            </div>
+            <h2>0</h2>
+        </div>
+
+        <div class="stat">
+            <div class="stat-label">
+                <svg viewBox="0 0 24 24">
+                    <path d="m5 12 5 5L20 7"/>
+                </svg>
+                <span>Resolved</span>
+            </div>
+            <h2>0</h2>
+        </div>
+
+    </section>
+
+    <!-- Dashboard -->
+    <section class="dashboard">
+
+        <div class="complaints">
+
+            <div class="heading">
+                <h3>Recent complaints</h3>
+                <a href="complaints.html">View all →</a>
+            </div>
+
+            <div id="recent">
+                <h4>No complaints yet</h4>
+                <p>Report an issue to see it here.</p>
+            </div>
+
+        </div>
+
+        <aside>
+
+            <div class="activity">
+
+                <div class="activity-heading">
+                    <h3>Recent activity</h3>
+                    <span>Reports</span>
+                </div>
+
+                <div class="activity-content">
+
+                    <svg viewBox="0 0 24 24">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <path d="M14 2v6h6M8 13h8M8 17h5"/>
+                    </svg>
+
+                    <div>
+                        <h4>Complaint received</h4>
+                        <p>Your complaint activity will appear here.</p>
+                    </div>
+
+                </div>
+
+                <a href="complaints.html" class="activity-link">
+                    View all activity →
+                </a>
+
+            </div>
+
+            <div class="together">
+
+                <div class="people-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                </div>
+
+                <h3>Better, together.</h3>
+
+                <p>
+                    Every resolved issue is a win for all of us.
+                    Thank you for being an active citizen.
+                </p>
+
+                <hr>
+
+                <div class="resolved">
+                    <svg viewBox="0 0 24 24">
+                        <path d="m5 12 5 5L20 7"/>
+                    </svg>
+                    <h2>0</h2>
+                    <small>issues resolved</small>
+                </div>
+
+            </div>
+
+        </aside>
+
+    </section>
+
+</main>
+
+<script>
+    // ==============================
+    // USER LOGIN AND LOGOUT
+    // ==============================
+
+    const registerBtn = document.getElementById("registerBtn");
+    const userSection = document.getElementById("userSection");
+    const userName = document.getElementById("userName");
+    const userIcon = document.getElementById("userIcon");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    const loggedInUser = JSON.parse(
+        localStorage.getItem("loggedInUser")
+    );
+
+    if (loggedInUser) {
+
+        // Hide Register button
+        registerBtn.style.display = "none";
+
+        // Show user profile and logout
+        userSection.style.display = "flex";
+
+        // Display user's name
+        userName.textContent = loggedInUser.name;
+
+        // Display first letter of user's name
+        userIcon.textContent =
+            loggedInUser.name.charAt(0).toUpperCase();
+
+    } else {
+
+        // Show Register button
+        registerBtn.style.display = "flex";
+
+        // Hide user profile and logout
+        userSection.style.display = "none";
+    }
+
+    // Logout
+    logoutBtn.addEventListener("click", function() {
+
+        localStorage.removeItem("loggedInUser");
+
+        alert("Logged out successfully!");
+
+        window.location.href = "index.html";
+
+    });
+
+
+    // ==============================
+    // EXISTING COMPLAINTS FUNCTIONALITY
+    // ==============================
+
+    let complaints =
+        JSON.parse(localStorage.getItem("complaints")) || [];
+
+    document.getElementById("total").innerText =
+        complaints.length;
+
+    document.getElementById("review").innerText =
+        complaints.filter(c => c.status === "Under review").length;
+
+    if (complaints.length > 0) {
+
+        let latest = complaints[complaints.length - 1];
+
+        document.getElementById("recent").innerHTML = `
+            <h4>${latest.title}</h4>
+            <p>${latest.id} · Map pin saved</p>
+            <span class="status">${latest.status}</span>
+        `;
+    }
+</script>
+
+</body>
+</html>
