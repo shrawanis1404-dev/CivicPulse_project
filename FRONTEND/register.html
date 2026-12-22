@@ -1,0 +1,296 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CivicPulse - Register</title>
+    <link rel="stylesheet" href="register.css">
+</head>
+<body>
+
+    <div class="register-container">
+
+        <div class="register-card">
+
+            <h1>Register</h1>
+
+            <p class="subtitle">
+                Create an account to submit and track your reports.
+            </p>
+
+            <form id="registerForm" novalidate>
+                <!-- Register As -->
+    <div class="form-group">
+        <label for="role">Register As</label>
+        <select id="role" required>
+            <option value="citizen">Citizen</option>
+            <option value="admin">Admin</option>
+        </select>
+    </div>
+
+    <!-- Admin Access Code -->
+    <div class="form-group" id="adminCodeGroup" style="display:none;">
+        <label for="adminCode">Admin Access Code</label>
+        <input type="password" id="adminCode" placeholder="Enter admin access code">
+        <small class="error" id="adminCodeError"></small>
+    </div>
+
+                <!-- Full Name -->
+                <div class="form-group">
+                    <label for="name">Full name</label>
+                    <input
+                        type="text"
+                        id="name"
+                        placeholder="Enter your full name"
+                        maxlength="50"
+                        autocomplete="name"
+                        required
+                    >
+                    <small class="error" id="nameError"></small>
+                </div>
+
+                <!-- Email -->
+                <div class="form-group">
+                    <label for="email">Email address</label>
+                    <input
+                        type="email"
+                        id="email"
+                        placeholder="Enter your email address"
+                        autocomplete="email"
+                        required
+                    >
+                    <small class="error" id="emailError"></small>
+                </div>
+
+                <!-- Password -->
+                <div class="form-group">
+                    <label for="password">Password</label>
+
+                    <div class="password-box">
+                        <input
+                            type="password"
+                            id="password"
+                            placeholder="Enter your password"
+                            minlength="12"
+                            maxlength="128"
+                            autocomplete="new-password"
+                            required
+                        >
+
+                        <button type="button" id="togglePassword">
+                            Show
+                        </button>
+                    </div>
+
+                    <p class="password-hint">
+                        12–128 characters. A phrase is easy to remember.
+                    </p>
+
+                    <small class="error" id="passwordError"></small>
+                </div>
+
+                <!-- Confirm Password -->
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm password</label>
+
+                    <div class="password-box">
+                        <input
+                            type="password"
+                            id="confirmPassword"
+                            placeholder="Re-enter your password"
+                            autocomplete="new-password"
+                            required
+                        >
+
+                        <button type="button" id="toggleConfirm">
+                            Show
+                        </button>
+                    </div>
+
+                    <small class="error" id="confirmError"></small>
+                </div>
+
+                <!-- Terms -->
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="terms">
+                        I agree to the Terms and Conditions.
+                    </label>
+
+                    <small class="error" id="termsError"></small>
+                </div>
+
+                <!-- Submit -->
+                <button type="submit" class="create-btn">
+                    Create account
+                </button>
+
+                <p id="message" role="status"></p>
+
+            </form>
+
+            <p class="login-link">
+                Already registered?
+                <a href="login.html">Log in</a>
+            </p>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        const password = document.getElementById("password");
+        const confirmPassword = document.getElementById("confirmPassword");
+
+        const togglePassword = document.getElementById("togglePassword");
+        const toggleConfirm = document.getElementById("toggleConfirm");
+
+        const message = document.getElementById("message");
+        const roleSelect = document.getElementById("role");
+const adminCodeGroup = document.getElementById("adminCodeGroup");
+
+roleSelect.addEventListener("change", function() {
+    if (this.value === "admin") {
+        adminCodeGroup.style.display = "block";
+    } else {
+        adminCodeGroup.style.display = "none";
+    }
+});
+
+        // Show / Hide Password
+        function toggleVisibility(input, button) {
+
+            if (input.type === "password") {
+                input.type = "text";
+                button.textContent = "Hide";
+            } else {
+                input.type = "password";
+                button.textContent = "Show";
+            }
+        }
+
+        togglePassword.addEventListener("click", function() {
+            toggleVisibility(password, togglePassword);
+        });
+
+        toggleConfirm.addEventListener("click", function() {
+            toggleVisibility(confirmPassword, toggleConfirm);
+        });
+
+        // Error helper
+        function showError(id, text) {
+            document.getElementById(id).textContent = text;
+        }
+
+        function clearErrors() {
+            document.querySelectorAll(".error").forEach(function(error) {
+                error.textContent = "";
+            });
+
+            message.textContent = "";
+        }
+
+        // Registration Form
+        document.getElementById("registerForm").addEventListener("submit", function(e) {
+
+            e.preventDefault();
+            clearErrors();
+
+            const name = document.getElementById("name").value.trim();
+            const email = document.getElementById("email").value.trim().toLowerCase();
+
+            const pass = password.value;
+            const confirmPass = confirmPassword.value;
+
+            const terms = document.getElementById("terms").checked;
+            const role = roleSelect.value;
+const adminCode = document.getElementById("adminCode").value.trim();
+
+            let isValid = true;
+
+            // Name Validation
+            const namePattern = /^[A-Za-z]+(?:[ '-][A-Za-z]+)*$/;
+
+            if (name.length < 2 || name.length > 50 || !namePattern.test(name)) {
+                showError("nameError", "Enter a valid name (2–50 letters).");
+                isValid = false;
+            }
+
+            // Email Validation
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+            if (!emailPattern.test(email)) {
+                showError("emailError", "Please enter a valid email address.");
+                isValid = false;
+            }
+
+            // Password Validation
+            if (pass.length < 12 || pass.length > 128) {
+                showError("passwordError", "Password must contain 12–128 characters.");
+                isValid = false;
+            }
+
+            // Confirm Password Validation
+            if (confirmPass === "") {
+                showError("confirmError", "Please confirm your password.");
+                isValid = false;
+            } else if (pass !== confirmPass) {
+                showError("confirmError", "Passwords do not match.");
+                isValid = false;
+            }
+
+            // Terms Validation
+            if (!terms) {
+                showError("termsError", "Please accept the Terms and Conditions.");
+                isValid = false;
+            }
+            // Admin Access Code Validation
+if (role === "admin" && adminCode !== "CIVIC-ADMIN-2026") {
+    showError("adminCodeError", "Invalid Admin Access Code.");
+    isValid = false;
+}
+
+            if (!isValid) {
+                return;
+            }
+
+            // Get Existing Users
+            const users = JSON.parse(localStorage.getItem("users")) || [];
+
+            // Duplicate Email Check
+            const existingUser = users.find(function(user) {
+                return user.email === email;
+            });
+
+            if (existingUser) {
+                showError("emailError", "Email is already registered!");
+                return;
+            }
+
+            // Create Citizen Account
+            // Create User Account
+                const newUser = {
+                 name: name,
+                 email: email,
+                 password: pass,
+                 role: role
+              };
+
+            users.push(newUser);
+
+            // Save User
+            localStorage.setItem("users", JSON.stringify(users));
+            localStorage.setItem("lastRegisteredEmail", email);
+
+            alert("Account created successfully!");
+
+            window.location.href = "login.html";
+
+        });
+
+    </script>
+
+</body>
+</html>
