@@ -1,0 +1,666 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Community Map | CivicPulse</title>
+
+    <link rel="stylesheet" href="map.css">
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+
+<body>
+
+<header>
+    <div class="logo">CivicPulse</div>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="report.html">Report an Issue</a>
+        <a href="complaints.html">My Reports</a>
+        <a href="map.html" class="active">Community Map</a>
+        <a href="impact.html">Impact</a>
+    </nav>
+</header>
+
+<main>
+
+    <section class="hero">
+        <span class="eyebrow">COMMUNITY MAP</span>
+
+        <h1>One issue. A shared voice.</h1>
+
+        <p>
+            Facing the same problem? Support a report and
+            follow the solution together.
+        </p>
+
+        <a href="report.html" class="report-button">
+            + Report an Issue
+        </a>
+    </section>
+
+    <section class="support-summary">
+        <div>
+            <h2 id="supportedCount">0</h2>
+            <p>Supported by you</p>
+        </div>
+
+        <div>
+            <h2 id="totalClusters">0</h2>
+            <p>Community Clusters</p>
+        </div>
+
+        <div>
+            <h2 id="totalReports">0</h2>
+            <p>Citizen Reports</p>
+        </div>
+    </section>
+
+    <section class="map-section">
+        <div class="section-heading">
+            <div>
+                <h2>Explore Community Issues</h2>
+                <p>View reported issues and their approximate locations.</p>
+            </div>
+        </div>
+
+        <div id="communityMap"></div>
+
+        <div class="map-legend">
+            <span><i class="dot pending"></i> Pending Verification</span>
+            <span><i class="dot progress"></i> In Progress</span>
+            <span><i class="dot resolved"></i> Resolved</span>
+        </div>
+    </section>
+
+    <section class="community-section">
+
+        <div class="section-heading">
+            <div>
+                <h2>Community, not duplicates</h2>
+                <p>Similar reports from nearby locations are grouped together.</p>
+            </div>
+        </div>
+
+        <div id="clusterContainer" class="cluster-container"></div>
+
+        <p class="review-note">
+            Reviewers decide urgency from the hazard and location,
+            not the number of reactions.
+        </p>
+
+    </section>
+
+    <section class="saved-section">
+        <h2>Saved Report Locations</h2>
+
+        <p>
+            Open a report to see its exact pin.
+            Photos and personal information are not displayed publicly.
+        </p>
+
+        <div id="savedLocations"></div>
+    </section>
+
+</main>
+
+<footer>
+    <p>© 2026 CivicPulse. Making our communities better.</p>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+    // -----------------------------------
+    // MAP INITIALIZATION
+    // -----------------------------------
+
+    const map = L.map("communityMap").setView(
+        [18.5204, 73.8567], 13
+    );
+
+    L.tileLayer(
+        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        {
+            attribution: "&copy; OpenStreetMap contributors"
+        }
+    ).addTo(map);
+
+
+    // -----------------------------------
+    // LOAD REPORTS
+    // -----------------------------------
+
+    const reports =
+        JSON.parse(localStorage.getItem("complaints")) || [];
+
+    const supportKey = "communitySupports";
+
+    let supports =
+        JSON.parse(localStorage.getItem(supportKey)) || [];
+
+    const clusterContainer =
+        document.getElementById("clusterContainer");
+
+    const savedLocations =
+        document.getElementById("savedLocations");
+
+
+    // -----------------------------------
+    // DISTANCE CALCULATION
+    // -----------------------------------
+
+    function getDistance(lat1, lon1, lat2, lon2) {
+
+        const earthRadius = 6371;
+
+        const dLat = (lat2 - lat1) * Math.PI / 180;
+        const dLon = (lon2 - lon1) * Math.PI / 180;
+
+        const a =
+            Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(lat1 * Math.PI / 180) *
+            Math.cos(lat2 * Math.PI / 180) *
+            Math.sin(dLon / 2) * Math.sin(dLon / 2);
+
+        const c = 2 * Math.atan2(
+            Math.sqrt(a),
+            Math.sqrt(1 - a)
+        );
+
+        return earthRadius * c;
+    }
+
+
+    // -----------------------------------
+    // CATEGORY / ISSUE TYPE
+    // -----------------------------------
+
+    function getIssueType(report) {
+
+        return (
+            report.category ||
+            report.title ||
+            "Neighborhood issue"
+        ).trim().toLowerCase();
+    }
+
+
+    // -----------------------------------
+    // VALID LOCATION REPORTS
+    // -----------------------------------
+
+    const validReports = reports.filter(report => {
+
+        const lat = Number(report.latitude);
+        const lng = Number(report.longitude);
+
+        return (
+            Number.isFinite(lat) &&
+            Number.isFinite(lng) &&
+            lat >= -90 && lat <= 90 &&
+            lng >= -180 && lng <= 180
+        );
+    });
+
+
+    // -----------------------------------
+    // AUTOMATIC DEMO CLUSTERING
+    // Same issue type + within 500 metres
+    // -----------------------------------
+
+    const clusters = [];
+
+    validReports.forEach(report => {
+
+        const lat = Number(report.latitude);
+        const lng = Number(report.longitude);
+
+        const issueType = getIssueType(report);
+
+        let matchedCluster = clusters.find(cluster => {
+
+            const sameType = cluster.issueType === issueType;
+
+            const distance = getDistance(
+                lat,
+                lng,
+                cluster.centerLat,
+                cluster.centerLng
+            );
+
+            return sameType && distance <= 0.5;
+        });
+
+        if (matchedCluster) {
+
+            matchedCluster.reports.push(report);
+
+            const count = matchedCluster.reports.length;
+
+            matchedCluster.centerLat =
+                matchedCluster.reports.reduce(
+                    (sum, item) => sum + Number(item.latitude), 0
+                ) / count;
+
+            matchedCluster.centerLng =
+                matchedCluster.reports.reduce(
+                    (sum, item) => sum + Number(item.longitude), 0
+                ) / count;
+
+        } else {
+
+            clusters.push({
+                issueType: issueType,
+                centerLat: lat,
+                centerLng: lng,
+                reports: [report]
+            });
+
+        }
+
+    });
+
+
+    // -----------------------------------
+    // ID HELPERS
+    // -----------------------------------
+
+    function getSubmissionId(report) {
+
+        const originalId = String(report.id || "UNKNOWN");
+
+        if (originalId.startsWith("SUB-")) {
+            return originalId;
+        }
+
+        return "SUB-" + originalId.replace(/^CP-/i, "").replace(/^CP/i, "");
+    }
+
+    function getClusterId(index) {
+
+        return "CL-" + String(index + 1).padStart(3, "0");
+    }
+
+    function getOfficialId(cluster) {
+
+        const verifiedReport = cluster.reports.find(report =>
+            report.verified === true ||
+            report.officialComplaintId
+        );
+
+        if (!verifiedReport) {
+            return null;
+        }
+
+        return verifiedReport.officialComplaintId || null;
+    }
+
+
+    // -----------------------------------
+    // STATUS HELPERS
+    // -----------------------------------
+
+    function getClusterStatus(cluster) {
+
+        const statuses = cluster.reports.map(report =>
+            (report.status || "Under Review").toLowerCase()
+        );
+
+        if (statuses.includes("resolved")) {
+            return "Resolved";
+        }
+
+        if (statuses.includes("in progress")) {
+            return "In Progress";
+        }
+
+        if (getOfficialId(cluster)) {
+            return "Verified";
+        }
+
+        return "Pending Admin Verification";
+    }
+
+    function getStatusClass(status) {
+
+        if (status === "Resolved") return "resolved";
+
+        if (status === "In Progress") return "progress";
+
+        if (status === "Verified") return "verified";
+
+        return "pending";
+    }
+
+
+    // -----------------------------------
+    // CREATE COMMUNITY MAP MARKERS
+    // -----------------------------------
+
+    const allCoordinates = [];
+
+    clusters.forEach((cluster, index) => {
+
+        const clusterId = getClusterId(index);
+
+        const status = getClusterStatus(cluster);
+
+        let color = "#d99a18";
+
+        if (status === "In Progress") color = "#287bc1";
+
+        if (status === "Resolved") color = "#16834b";
+
+        if (status === "Verified") color = "#087052";
+
+        const marker = L.circleMarker(
+            [cluster.centerLat, cluster.centerLng],
+            {
+                radius: 10,
+                fillColor: color,
+                color: "#ffffff",
+                weight: 2,
+                fillOpacity: 0.9
+            }
+        ).addTo(map);
+
+        const popup = document.createElement("div");
+
+        const heading = document.createElement("strong");
+        heading.textContent = cluster.reports[0].title ||
+                              "Neighborhood issue";
+
+        const clusterText = document.createElement("p");
+        clusterText.textContent = "Cluster: " + clusterId;
+
+        const countText = document.createElement("p");
+        countText.textContent =
+            "Citizen reports: " + cluster.reports.length;
+
+        const statusText = document.createElement("p");
+        statusText.textContent = "Status: " + status;
+
+        popup.append(
+            heading,
+            clusterText,
+            countText,
+            statusText
+        );
+
+        marker.bindPopup(popup);
+
+        allCoordinates.push([
+            cluster.centerLat,
+            cluster.centerLng
+        ]);
+    });
+
+    if (allCoordinates.length > 0) {
+        map.fitBounds(allCoordinates, {
+            padding: [40, 40],
+            maxZoom: 15
+        });
+    }
+
+
+    // -----------------------------------
+    // COMMUNITY SUPPORT
+    // -----------------------------------
+
+    function toggleSupport(clusterId, button) {
+
+        const index = supports.indexOf(clusterId);
+
+        if (index >= 0) {
+            supports.splice(index, 1);
+        } else {
+            supports.push(clusterId);
+        }
+
+        localStorage.setItem(
+            supportKey,
+            JSON.stringify(supports)
+        );
+
+        button.classList.toggle(
+            "supported",
+            supports.includes(clusterId)
+        );
+
+        button.textContent = supports.includes(clusterId)
+            ? "✓ You support this issue"
+            : "I face this too";
+
+        updateSummary();
+    }
+
+
+    // -----------------------------------
+    // SUMMARY COUNTS
+    // -----------------------------------
+
+    function updateSummary() {
+
+        document.getElementById("supportedCount").textContent =
+            supports.length;
+
+        document.getElementById("totalClusters").textContent =
+            clusters.length;
+
+        document.getElementById("totalReports").textContent =
+            validReports.length;
+    }
+
+
+    // -----------------------------------
+    // CREATE CLUSTER CARDS
+    // -----------------------------------
+
+    function showClusters() {
+
+        clusterContainer.innerHTML = "";
+
+        if (clusters.length === 0) {
+
+            clusterContainer.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-icon">📍</div>
+                    <h3>No community reports yet</h3>
+                    <p>Be the first to report an issue in your neighborhood.</p>
+                    <a href="report.html" class="report-button">
+                        Report an Issue
+                    </a>
+                </div>
+            `;
+
+            return;
+        }
+
+        clusters.forEach((cluster, index) => {
+
+            const clusterId = getClusterId(index);
+
+            const status = getClusterStatus(cluster);
+
+            const officialId = getOfficialId(cluster);
+
+            const isSupported = supports.includes(clusterId);
+
+            const card = document.createElement("article");
+            card.className = "cluster-card";
+
+            const details = document.createElement("div");
+            details.className = "cluster-details";
+
+            const top = document.createElement("div");
+            top.className = "card-top";
+
+            const tag = document.createElement("span");
+            tag.className = "cluster-tag";
+            tag.textContent = clusterId;
+
+            const statusTag = document.createElement("span");
+            statusTag.className =
+                "status " + getStatusClass(status);
+
+            statusTag.textContent = status;
+
+            top.append(tag, statusTag);
+
+            const title = document.createElement("h3");
+            title.textContent =
+                cluster.reports[0].title || "Neighborhood issue";
+
+            const count = document.createElement("p");
+            count.className = "report-count";
+            count.textContent =
+                cluster.reports.length +
+                (cluster.reports.length === 1
+                    ? " citizen report"
+                    : " citizen reports");
+
+            const location = document.createElement("p");
+            location.className = "location-text";
+
+            location.textContent =
+                cluster.centerLat.toFixed(6) +
+                ", " +
+                cluster.centerLng.toFixed(6);
+
+            const official = document.createElement("p");
+            official.className = "official-id";
+
+            if (officialId) {
+                official.textContent =
+                    "Official Complaint ID: " + officialId;
+            } else {
+                official.textContent =
+                    "Official Complaint ID: Awaiting admin verification";
+            }
+
+            const supportButton = document.createElement("button");
+            supportButton.className = "support-button";
+
+            supportButton.textContent = isSupported
+                ? "✓ You support this issue"
+                : "I face this too";
+
+            if (isSupported) {
+                supportButton.classList.add("supported");
+            }
+
+            supportButton.addEventListener("click", () => {
+                toggleSupport(clusterId, supportButton);
+            });
+
+            const actions = document.createElement("div");
+            actions.className = "card-actions";
+
+            const pinLink = document.createElement("a");
+
+            pinLink.href =
+                "https://www.openstreetmap.org/?mlat=" +
+                cluster.centerLat +
+                "&mlon=" +
+                cluster.centerLng +
+                "#map=19/" +
+                cluster.centerLat +
+                "/" +
+                cluster.centerLng;
+
+            pinLink.target = "_blank";
+            pinLink.rel = "noopener noreferrer";
+            pinLink.textContent = "View Pin";
+
+            const progressLink = document.createElement("a");
+            progressLink.href = "complaints.html";
+            progressLink.textContent = "View My Reports";
+
+            actions.append(pinLink, progressLink);
+
+            details.append(
+                top,
+                title,
+                count,
+                location,
+                official,
+                supportButton,
+                actions
+            );
+
+            card.appendChild(details);
+
+            clusterContainer.appendChild(card);
+        });
+    }
+
+
+    // -----------------------------------
+    // SAVED REPORT LOCATIONS
+    // -----------------------------------
+
+    function showSavedLocations() {
+
+        savedLocations.innerHTML = "";
+
+        if (validReports.length === 0) {
+
+            savedLocations.innerHTML =
+                "<p class='no-locations'>No saved report locations yet.</p>";
+
+            return;
+        }
+
+        validReports.forEach(report => {
+
+            const item = document.createElement("div");
+            item.className = "saved-location";
+
+            const id = document.createElement("strong");
+            id.textContent = getSubmissionId(report);
+
+            const location = document.createElement("span");
+            location.textContent =
+                report.address || "Address not available";
+
+            const link = document.createElement("a");
+
+            const lat = Number(report.latitude);
+            const lng = Number(report.longitude);
+
+            link.href =
+                "https://www.openstreetmap.org/?mlat=" +
+                lat +
+                "&mlon=" +
+                lng +
+                "#map=19/" + lat + "/" + lng;
+
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "View Pin";
+
+            item.append(id, location, link);
+
+            savedLocations.appendChild(item);
+        });
+    }
+
+
+    // -----------------------------------
+    // INITIAL DISPLAY
+    // -----------------------------------
+
+    updateSummary();
+    showClusters();
+    showSavedLocations();
+
+</script>
+
+</body>
+</html>
