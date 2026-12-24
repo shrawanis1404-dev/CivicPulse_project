@@ -1,0 +1,728 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Report an Issue | CivicPulse</title>
+
+    <link rel="stylesheet" href="report.css">
+
+    <!-- Leaflet Map CSS -->
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    >
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="header">
+        <div class="logo">CivicPulse</div>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="complaints.html">My Reports</a>
+            <a href="impact.html">Impact</a>
+        </nav>
+    </header>
+
+    <main class="container">
+
+        <div class="page-heading">
+            <h1>Report an issue</h1>
+            <p>Add a photo and pin the spot. No typing needed.</p>
+        </div>
+
+        <form id="reportForm">
+
+            <!-- PHOTO SECTION -->
+            <section class="form-section">
+
+                <h2>1. Add a photo</h2>
+                <p>Take or choose a photo of the issue.</p>
+
+                <label for="photo" class="upload-box">
+                    <span class="upload-icon">📷</span>
+                    <strong>Take or choose a photo</strong>
+                    <small>Upload an image of the issue (maximum 1 MB)</small>
+                </label>
+
+                <input
+                    type="file"
+                    id="photo"
+                    accept="image/*"
+                    required
+                >
+
+                <div id="photoPreviewContainer" class="preview-container">
+                    <img id="photoPreview" alt="Selected photo preview">
+                </div>
+
+            </section>
+
+            <!-- LOCATION SECTION -->
+            <section class="form-section">
+
+                <h2>2. Pin the location</h2>
+
+                <p>
+                    Search for a place or click on the map to select
+                    the exact location.
+                </p>
+
+                <!-- LOCATION SEARCH -->
+                <div class="location-search-section">
+
+                    <label for="locationSearch">
+                        Search your location
+                    </label>
+
+                    <div class="search-box">
+                        <span>🔍</span>
+
+                        <input
+                            type="text"
+                            id="locationSearch"
+                            placeholder="Search area, street, building..."
+                            autocomplete="off"
+                        >
+                    </div>
+
+                    <div id="searchSuggestions"></div>
+
+                </div>
+
+                <!-- CURRENT LOCATION BUTTON -->
+                <button
+                    type="button"
+                    id="currentLocationBtn"
+                    class="location-btn"
+                >
+                    📍 Use my current location
+                </button>
+
+                <!-- MAP -->
+                <div id="reportMap"></div>
+
+                <!-- SELECTED ADDRESS -->
+                <div class="selected-address">
+
+                    <div class="address-heading">
+                        <span>📍</span>
+                        <strong>Selected Address</strong>
+                    </div>
+
+                    <p id="selectedAddress">
+                        Search or select a location on the map.
+                    </p>
+
+                </div>
+
+                <!-- COORDINATES -->
+                <div class="coordinates">
+
+                    <div>
+                        <label for="latitude">Latitude</label>
+                        <input
+                            type="text"
+                            id="latitude"
+                            placeholder="Latitude"
+                            readonly
+                        >
+                    </div>
+
+                    <div>
+                        <label for="longitude">Longitude</label>
+                        <input
+                            type="text"
+                            id="longitude"
+                            placeholder="Longitude"
+                            readonly
+                        >
+                    </div>
+
+                </div>
+
+                <p class="map-instruction">
+                    You can drag the pin or click anywhere on the map
+                    to select the exact spot.
+                </p>
+
+            </section>
+
+            <!-- SUBMIT BUTTON -->
+            <button type="submit" class="submit-btn">
+                Send report
+            </button>
+
+            <p class="privacy-note">
+                🔒 Your report will be saved with your account details.
+                Your information is handled privately.
+            </p>
+
+        </form>
+
+    </main>
+
+    <footer>
+        <p>© 2026 CivicPulse. Making our communities better.</p>
+    </footer>
+
+
+    <!-- LEAFLET MAP JAVASCRIPT -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+
+        // =====================================
+        // 1. LOGIN CHECK
+        // =====================================
+
+        const loggedInUser = JSON.parse(
+            localStorage.getItem("loggedInUser") || "null"
+        );
+
+        if (!loggedInUser) {
+            localStorage.setItem("returnToReport", "true");
+            window.location.replace("login.html");
+        }
+
+
+        // =====================================
+        // 2. VARIABLES
+        // =====================================
+
+        const reportForm = document.getElementById("reportForm");
+
+        const photoInput = document.getElementById("photo");
+
+        const photoPreview =
+            document.getElementById("photoPreview");
+
+        const photoPreviewContainer =
+            document.getElementById("photoPreviewContainer");
+
+        const locationSearch =
+            document.getElementById("locationSearch");
+
+        const suggestions =
+            document.getElementById("searchSuggestions");
+
+        const selectedAddressElement =
+            document.getElementById("selectedAddress");
+
+        let selectedLat = null;
+        let selectedLng = null;
+        let selectedAddress = "";
+        let photoData = null;
+        let searchTimer = null;
+        let reverseRequestNumber = 0;
+
+
+        // =====================================
+        // 3. PHOTO UPLOAD AND PREVIEW
+        // =====================================
+
+        photoInput.addEventListener("change", function () {
+
+            const photo = this.files[0];
+
+            photoData = null;
+            photoPreviewContainer.style.display = "none";
+
+            if (!photo) {
+                return;
+            }
+
+            if (!photo.type.startsWith("image/")) {
+                alert("Please select a valid image.");
+                this.value = "";
+                return;
+            }
+
+            if (photo.size > 1024 * 1024) {
+                alert("Please select an image smaller than 1 MB.");
+                this.value = "";
+                return;
+            }
+
+            const reader = new FileReader();
+
+            reader.onload = function (event) {
+
+                photoData = event.target.result;
+
+                photoPreview.src = photoData;
+
+                photoPreviewContainer.style.display = "block";
+            };
+
+            reader.readAsDataURL(photo);
+
+        });
+
+
+        // =====================================
+        // 4. INITIALIZE OPENSTREETMAP
+        // =====================================
+
+        const map = L.map("reportMap").setView(
+            [20.5937, 78.9629],
+            5
+        );
+
+        L.tileLayer(
+            "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+            {
+                maxZoom: 19,
+
+                attribution:
+                    '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }
+        ).addTo(map);
+
+        let marker = null;
+
+
+        // =====================================
+        // 5. UPDATE COORDINATES
+        // =====================================
+
+        function updateLocation(lat, lng) {
+
+            selectedLat = lat;
+            selectedLng = lng;
+
+            document.getElementById("latitude").value =
+                lat.toFixed(6);
+
+            document.getElementById("longitude").value =
+                lng.toFixed(6);
+
+        }
+
+
+        // =====================================
+        // 6. GET ADDRESS FROM COORDINATES
+        // =====================================
+
+        async function getAddress(lat, lng) {
+
+            const requestNumber = ++reverseRequestNumber;
+
+            selectedAddress = "";
+
+            selectedAddressElement.textContent =
+                "Finding address...";
+
+            try {
+
+                const url =
+                    `https://photon.komoot.io/reverse?lat=${lat}&lon=${lng}&lang=en`;
+
+                const response = await fetch(url);
+
+                if (!response.ok) {
+                    throw new Error("Address request failed");
+                }
+
+                const data = await response.json();
+
+                // Ignore an older request if a newer location was selected
+                if (requestNumber !== reverseRequestNumber) {
+                    return;
+                }
+
+                if (
+                    data.features &&
+                    data.features.length > 0
+                ) {
+
+                    const p = data.features[0].properties;
+
+                    const addressParts = [
+                        p.name,
+                        p.housenumber,
+                        p.street,
+                        p.district,
+                        p.suburb,
+                        p.city,
+                        p.county,
+                        p.state,
+                        p.postcode,
+                        p.country
+                    ].filter(Boolean);
+
+                    selectedAddress = [
+                        ...new Set(addressParts)
+                    ].join(", ");
+
+                    if (!selectedAddress) {
+                        selectedAddress =
+                            `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+                    }
+
+                    selectedAddressElement.textContent =
+                        selectedAddress;
+
+                } else {
+
+                    selectedAddress = "";
+
+                    selectedAddressElement.textContent =
+                        "Address not found. Please select another location.";
+
+                }
+
+            } catch (error) {
+
+                if (requestNumber !== reverseRequestNumber) {
+                    return;
+                }
+
+                selectedAddress = "";
+
+                selectedAddressElement.textContent =
+                    "Unable to fetch address. Please try again.";
+
+            }
+
+        }
+
+
+        // =====================================
+        // 7. PLACE OR MOVE MARKER
+        // =====================================
+
+        function placeMarker(lat, lng) {
+
+            if (marker) {
+
+                marker.setLatLng([lat, lng]);
+
+            } else {
+
+                marker = L.marker(
+                    [lat, lng],
+                    {
+                        draggable: true
+                    }
+                ).addTo(map);
+
+                marker.bindPopup("Selected location");
+
+                // DRAG MARKER
+                marker.on("dragend", function () {
+
+                    const position = marker.getLatLng();
+
+                    updateLocation(
+                        position.lat,
+                        position.lng
+                    );
+
+                    getAddress(
+                        position.lat,
+                        position.lng
+                    );
+
+                });
+
+            }
+
+            updateLocation(lat, lng);
+
+            marker.openPopup();
+
+            getAddress(lat, lng);
+
+        }
+
+
+        // =====================================
+        // 8. CLICK ON MAP
+        // =====================================
+
+        map.on("click", function (event) {
+
+            placeMarker(
+                event.latlng.lat,
+                event.latlng.lng
+            );
+
+        });
+
+
+        // =====================================
+        // 9. CURRENT LOCATION
+        // =====================================
+
+        document
+            .getElementById("currentLocationBtn")
+            .addEventListener("click", function () {
+
+                if (!navigator.geolocation) {
+
+                    alert(
+                        "Your browser does not support location."
+                    );
+
+                    return;
+                }
+
+                navigator.geolocation.getCurrentPosition(
+
+                    function (position) {
+
+                        const lat = position.coords.latitude;
+
+                        const lng = position.coords.longitude;
+
+                        map.setView([lat, lng], 17);
+
+                        placeMarker(lat, lng);
+
+                    },
+
+                    function () {
+
+                        alert(
+                            "Unable to get your location. Please allow location access."
+                        );
+
+                    },
+
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 10000
+                    }
+
+                );
+
+            });
+
+
+        // =====================================
+        // 10. LOCATION SEARCH
+        // =====================================
+
+        locationSearch.addEventListener("input", function () {
+
+            clearTimeout(searchTimer);
+
+            const query = this.value.trim();
+
+            suggestions.innerHTML = "";
+
+            if (query.length < 3) {
+                return;
+            }
+
+            searchTimer = setTimeout(async function () {
+
+                try {
+
+                    const url =
+                        `https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=6&lang=en`;
+
+                    const response = await fetch(url);
+
+                    if (!response.ok) {
+                        throw new Error("Search failed");
+                    }
+
+                    const data = await response.json();
+
+                    suggestions.innerHTML = "";
+
+                    if (
+                        !data.features ||
+                        data.features.length === 0
+                    ) {
+
+                        suggestions.textContent =
+                            "No locations found.";
+
+                        return;
+                    }
+
+                    data.features.forEach(function (feature) {
+
+                        const p = feature.properties;
+
+                        const addressParts = [
+                            p.name,
+                            p.street,
+                            p.district,
+                            p.city,
+                            p.state,
+                            p.country
+                        ].filter(Boolean);
+
+                        const address = [
+                            ...new Set(addressParts)
+                        ].join(", ");
+
+                        const item = document.createElement("div");
+
+                        item.className = "suggestion-item";
+
+                        item.textContent =
+                            address || "Unnamed location";
+
+                        item.addEventListener("click", function () {
+
+                            const coordinates =
+                                feature.geometry.coordinates;
+
+                            const lng = coordinates[0];
+
+                            const lat = coordinates[1];
+
+                            locationSearch.value = address;
+
+                            suggestions.innerHTML = "";
+
+                            map.setView([lat, lng], 17);
+
+                            placeMarker(lat, lng);
+
+                        });
+
+                        suggestions.appendChild(item);
+
+                    });
+
+                } catch (error) {
+
+                    suggestions.innerHTML =
+                        "Unable to search. Please try again.";
+
+                }
+
+            }, 600);
+
+        });
+
+
+        // =====================================
+        // 11. CLOSE SEARCH SUGGESTIONS
+        // =====================================
+
+        document.addEventListener("click", function (event) {
+
+            if (
+                !locationSearch.contains(event.target) &&
+                !suggestions.contains(event.target)
+            ) {
+
+                suggestions.innerHTML = "";
+
+            }
+
+        });
+
+
+        // =====================================
+        // 12. SUBMIT REPORT
+        // =====================================
+
+        reportForm.addEventListener("submit", function (event) {
+
+            event.preventDefault();
+
+            if (!loggedInUser) {
+
+                localStorage.setItem("returnToReport", "true");
+
+                window.location.href = "login.html";
+
+                return;
+            }
+
+            if (!photoData) {
+
+                alert("Please add a photo before submitting.");
+
+                return;
+            }
+
+            if (
+                selectedLat === null ||
+                selectedLng === null
+            ) {
+
+                alert("Please select a location on the map.");
+
+                return;
+            }
+
+            if (!selectedAddress) {
+
+                alert(
+                    "Please wait until the selected address is available."
+                );
+
+                return;
+            }
+
+            const complaint = {
+
+                id: "CP" + Date.now(),
+
+                title: "Reported issue",
+
+                status: "Under review",
+
+                date: new Date().toLocaleString(),
+
+                latitude: selectedLat,
+
+                longitude: selectedLng,
+
+                address: selectedAddress,
+
+                photo: photoData,
+
+                photoName: photoInput.files[0].name,
+
+                reportedBy: loggedInUser.name
+
+            };
+
+            try {
+
+                const complaints = JSON.parse(
+                    localStorage.getItem("complaints") || "[]"
+                );
+
+                complaints.push(complaint);
+
+                localStorage.setItem(
+                    "complaints",
+                    JSON.stringify(complaints)
+                );
+
+                alert(
+                    "Your report has been submitted successfully!"
+                );
+
+                window.location.href = "complaints.html";
+
+            } catch (error) {
+
+                alert(
+                    "Unable to save your report. Browser storage may be full."
+                );
+
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>
