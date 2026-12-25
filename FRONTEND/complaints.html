@@ -1,0 +1,187 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Reports | CivicPulse</title>
+    <link rel="stylesheet" href="complaints.css">
+</head>
+<body>
+
+<header>
+    <div class="logo">CivicPulse</div>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="report.html">Report Issue</a>
+        <a href="complaints.html" class="active">My Reports</a>
+    </nav>
+</header>
+
+<section class="page-heading">
+    <h1>My Reports</h1>
+    <p>Track the status of issues you have reported.</p>
+</section>
+
+<section class="summary">
+    <div class="summary-card">
+        <h2 id="totalCount">0</h2>
+        <p>Total Reports</p>
+    </div>
+
+    <div class="summary-card">
+        <h2 id="pendingCount">0</h2>
+        <p>Under Review</p>
+    </div>
+
+    <div class="summary-card">
+        <h2 id="progressCount">0</h2>
+        <p>In Progress</p>
+    </div>
+
+    <div class="summary-card">
+        <h2 id="resolvedCount">0</h2>
+        <p>Resolved</p>
+    </div>
+</section>
+
+<main class="reports-section">
+
+    <div class="section-title">
+        <h2>Your Submitted Complaints</h2>
+        <a href="report.html" class="new-report-btn">+ Report New Issue</a>
+    </div>
+
+    <div id="reportsContainer"></div>
+
+</main>
+
+<footer>
+    <p>© 2026 CivicPulse. Making our communities better.</p>
+</footer>
+
+<script>
+    const loggedInUser = JSON.parse(localStorage.getItem("loggedInUser"));
+
+    // Login check
+    if (!loggedInUser) {
+        window.location.href = "login.html";
+    }
+
+    const reportsContainer = document.getElementById("reportsContainer");
+
+    function loadReports() {
+
+        let complaints = JSON.parse(localStorage.getItem("complaints")) || [];
+
+        // Show only logged-in user's reports
+        const myReports = complaints.filter(report =>
+            report.reportedBy === loggedInUser.name
+        );
+
+        // Summary counts
+        document.getElementById("totalCount").textContent = myReports.length;
+
+        document.getElementById("pendingCount").textContent =
+            myReports.filter(r => r.status === "Under review" ||
+                                  r.status === "Under Review").length;
+
+        document.getElementById("progressCount").textContent =
+            myReports.filter(r => r.status === "In Progress").length;
+
+        document.getElementById("resolvedCount").textContent =
+            myReports.filter(r => r.status === "Resolved").length;
+
+        reportsContainer.innerHTML = "";
+
+        if (myReports.length === 0) {
+            reportsContainer.innerHTML = `
+                <div class="empty-box">
+                    <div class="empty-icon">📋</div>
+                    <h2>No Reports Yet</h2>
+                    <p>You haven't submitted any complaints.</p>
+                    <a href="report.html" class="new-report-btn">
+                        Report Your First Issue
+                    </a>
+                </div>
+            `;
+            return;
+        }
+
+        myReports.reverse().forEach(report => {
+
+            const card = document.createElement("div");
+            card.className = "report-card";
+
+            const details = document.createElement("div");
+            details.className = "report-details";
+
+            const heading = document.createElement("h3");
+            heading.textContent = report.title || "Reported Issue";
+
+            const id = document.createElement("p");
+            id.className = "report-id";
+            id.textContent = "Complaint ID: " + (report.id || "N/A");
+
+            const address = document.createElement("p");
+            address.className = "report-address";
+            address.textContent = "📍 " + (report.address || "Location not available");
+
+            const date = document.createElement("p");
+            date.className = "report-date";
+            date.textContent = "📅 " + (report.date || "Date not available");
+
+            const status = document.createElement("span");
+            status.className = "status";
+
+            const currentStatus = report.status || "Under Review";
+            status.textContent = currentStatus;
+
+            if (currentStatus.toLowerCase() === "resolved") {
+                status.classList.add("resolved");
+            } else if (currentStatus.toLowerCase() === "in progress") {
+                status.classList.add("progress");
+            } else {
+                status.classList.add("pending");
+            }
+
+            details.appendChild(heading);
+            details.appendChild(id);
+            details.appendChild(address);
+            details.appendChild(date);
+            details.appendChild(status);
+
+            if (report.latitude && report.longitude) {
+                const mapLink = document.createElement("a");
+                mapLink.className = "map-link";
+                mapLink.href = "https://www.openstreetmap.org/?mlat=" +
+                    encodeURIComponent(report.latitude) +
+                    "&mlon=" + encodeURIComponent(report.longitude) +
+                    "#map=17/" + encodeURIComponent(report.latitude) +
+                    "/" + encodeURIComponent(report.longitude);
+
+                mapLink.target = "_blank";
+                mapLink.rel = "noopener noreferrer";
+                mapLink.textContent = "View Location on Map";
+                details.appendChild(mapLink);
+            }
+
+            if (report.photo) {
+                const image = document.createElement("img");
+                image.src = report.photo;
+                image.alt = "Reported issue";
+                image.className = "report-image";
+                card.appendChild(image);
+            }
+
+            card.appendChild(details);
+            reportsContainer.appendChild(card);
+        });
+    }
+
+    loadReports();
+</script>
+
+</body>
+</html>
