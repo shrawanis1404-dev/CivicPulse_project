@@ -1,0 +1,293 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+    background: #f5f8f6;
+    color: #263b36;
+}
+
+/* HEADER */
+
+header {
+    background: white;
+    padding: 20px 8%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+    color: #087052;
+}
+
+nav {
+    display: flex;
+    gap: 28px;
+}
+
+nav a {
+    text-decoration: none;
+    color: #40554d;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+nav a:hover,
+nav a.active {
+    color: #087052;
+}
+
+/* PAGE HEADING */
+
+.page-heading {
+    text-align: center;
+    padding: 55px 20px 30px;
+}
+
+.page-heading h1 {
+    font-size: 36px;
+    color: #125e43;
+    margin-bottom: 12px;
+}
+
+.page-heading p {
+    color: #687b72;
+    font-size: 16px;
+}
+
+/* SUMMARY */
+
+.summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    padding: 20px 8%;
+}
+
+.summary-card {
+    background: white;
+    padding: 25px 15px;
+    text-align: center;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+}
+
+.summary-card h2 {
+    color: #087052;
+    font-size: 30px;
+    margin-bottom: 8px;
+}
+
+.summary-card p {
+    color: #687b72;
+    font-size: 14px;
+}
+
+/* REPORT SECTION */
+
+.reports-section {
+    padding: 35px 8% 70px;
+}
+
+.section-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    gap: 15px;
+}
+
+.section-title h2 {
+    color: #125e43;
+    font-size: 23px;
+}
+
+.new-report-btn {
+    display: inline-block;
+    background: #087052;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 7px;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+.new-report-btn:hover {
+    background: #125e43;
+}
+
+/* REPORT CARD */
+
+.report-card {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    display: flex;
+    gap: 25px;
+    align-items: center;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+    border-left: 5px solid #087052;
+}
+
+.report-image {
+    width: 160px;
+    height: 145px;
+    object-fit: cover;
+    border-radius: 9px;
+}
+
+.report-details {
+    flex: 1;
+}
+
+.report-details h3 {
+    color: #125e43;
+    font-size: 20px;
+    margin-bottom: 12px;
+}
+
+.report-id,
+.report-address,
+.report-date {
+    color: #64756d;
+    font-size: 14px;
+    margin-bottom: 10px;
+    overflow-wrap: anywhere;
+}
+
+/* STATUS */
+
+.status {
+    display: inline-block;
+    padding: 7px 13px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    margin-top: 5px;
+}
+
+.pending {
+    background: #fff3d6;
+    color: #a66a00;
+}
+
+.progress {
+    background: #e0efff;
+    color: #1765a5;
+}
+
+.resolved {
+    background: #dff5e8;
+    color: #087052;
+}
+
+.map-link {
+    display: block;
+    width: fit-content;
+    color: #087052;
+    font-size: 14px;
+    font-weight: bold;
+    margin-top: 14px;
+    text-decoration: none;
+}
+
+.map-link:hover {
+    text-decoration: underline;
+}
+
+/* EMPTY STATE */
+
+.empty-box {
+    background: white;
+    text-align: center;
+    padding: 55px 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+}
+
+.empty-icon {
+    font-size: 45px;
+    margin-bottom: 15px;
+}
+
+.empty-box h2 {
+    color: #125e43;
+    margin-bottom: 10px;
+}
+
+.empty-box p {
+    color: #687b72;
+    margin-bottom: 25px;
+}
+
+/* FOOTER */
+
+footer {
+    background: #125e43;
+    color: white;
+    text-align: center;
+    padding: 20px;
+    font-size: 14px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+
+    header {
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    nav {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 15px;
+    }
+
+    .summary {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .section-title {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .report-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .report-image {
+        width: 100%;
+        height: 200px;
+    }
+}
+
+@media (max-width: 450px) {
+    .summary {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        padding: 15px;
+    }
+
+    .reports-section {
+        padding: 25px 15px;
+    }
+
+    .page-heading h1 {
+        font-size: 29px;
+    }
+}
