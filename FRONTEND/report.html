@@ -178,21 +178,7 @@
     <script>
 
         // =====================================
-        // 1. LOGIN CHECK
-        // =====================================
-
-        const loggedInUser = JSON.parse(
-            localStorage.getItem("loggedInUser") || "null"
-        );
-
-        if (!loggedInUser) {
-            localStorage.setItem("returnToReport", "true");
-            window.location.replace("login.html");
-        }
-
-
-        // =====================================
-        // 2. VARIABLES
+        // 1. VARIABLES
         // =====================================
 
         const reportForm = document.getElementById("reportForm");
@@ -223,7 +209,7 @@
 
 
         // =====================================
-        // 3. PHOTO UPLOAD AND PREVIEW
+        // 2. PHOTO UPLOAD AND PREVIEW
         // =====================================
 
         photoInput.addEventListener("change", function () {
@@ -266,7 +252,7 @@
 
 
         // =====================================
-        // 4. INITIALIZE OPENSTREETMAP
+        // 3. INITIALIZE OPENSTREETMAP
         // =====================================
 
         const map = L.map("reportMap").setView(
@@ -288,7 +274,7 @@
 
 
         // =====================================
-        // 5. UPDATE COORDINATES
+        // 4. UPDATE COORDINATES
         // =====================================
 
         function updateLocation(lat, lng) {
@@ -306,7 +292,7 @@
 
 
         // =====================================
-        // 6. GET ADDRESS FROM COORDINATES
+        // 5. GET ADDRESS FROM COORDINATES
         // =====================================
 
         async function getAddress(lat, lng) {
@@ -394,7 +380,7 @@
 
 
         // =====================================
-        // 7. PLACE OR MOVE MARKER
+        // 6. PLACE OR MOVE MARKER
         // =====================================
 
         function placeMarker(lat, lng) {
@@ -443,7 +429,7 @@
 
 
         // =====================================
-        // 8. CLICK ON MAP
+        // 7. CLICK ON MAP
         // =====================================
 
         map.on("click", function (event) {
@@ -457,7 +443,7 @@
 
 
         // =====================================
-        // 9. CURRENT LOCATION
+        // 8. CURRENT LOCATION
         // =====================================
 
         document
@@ -506,7 +492,7 @@
 
 
         // =====================================
-        // 10. LOCATION SEARCH
+        // 9. LOCATION SEARCH
         // =====================================
 
         locationSearch.addEventListener("input", function () {
@@ -609,7 +595,7 @@
 
 
         // =====================================
-        // 11. CLOSE SEARCH SUGGESTIONS
+        // 10. CLOSE SEARCH SUGGESTIONS
         // =====================================
 
         document.addEventListener("click", function (event) {
@@ -627,22 +613,14 @@
 
 
         // =====================================
-        // 12. SUBMIT REPORT
+        // 11. SUBMIT REPORT
         // =====================================
 
         reportForm.addEventListener("submit", function (event) {
 
             event.preventDefault();
 
-            if (!loggedInUser) {
-
-                localStorage.setItem("returnToReport", "true");
-
-                window.location.href = "login.html";
-
-                return;
-            }
-
+            // CHECK PHOTO
             if (!photoData) {
 
                 alert("Please add a photo before submitting.");
@@ -650,6 +628,7 @@
                 return;
             }
 
+            // CHECK LOCATION
             if (
                 selectedLat === null ||
                 selectedLng === null
@@ -660,6 +639,7 @@
                 return;
             }
 
+            // CHECK ADDRESS
             if (!selectedAddress) {
 
                 alert(
@@ -669,56 +649,8 @@
                 return;
             }
 
-            const complaint = {
-
-                id: "CP" + Date.now(),
-
-                title: "Reported issue",
-
-                status: "Under review",
-
-                date: new Date().toLocaleString(),
-
-                latitude: selectedLat,
-
-                longitude: selectedLng,
-
-                address: selectedAddress,
-
-                photo: photoData,
-
-                photoName: photoInput.files[0].name,
-
-                reportedBy: loggedInUser.name
-
-            };
-
-            try {
-
-                const complaints = JSON.parse(
-                    localStorage.getItem("complaints") || "[]"
-                );
-
-                complaints.push(complaint);
-
-                localStorage.setItem(
-                    "complaints",
-                    JSON.stringify(complaints)
-                );
-
-                alert(
-                    "Your report has been submitted successfully!"
-                );
-
-                window.location.href = "complaints.html";
-
-            } catch (error) {
-
-                alert(
-                    "Unable to save your report. Browser storage may be full."
-                );
-
-            }
+            // TEMPORARY SUCCESS MESSAGE
+            
 
         });
 
