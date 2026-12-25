@@ -134,15 +134,13 @@
 
     // -----------------------------------
     // LOAD REPORTS
+    // TEMPORARILY EMPTY UNTIL BACKEND
     // -----------------------------------
 
-    const reports =
-        JSON.parse(localStorage.getItem("complaints")) || [];
+    const reports = [];
 
-    const supportKey = "communitySupports";
-
-    let supports =
-        JSON.parse(localStorage.getItem(supportKey)) || [];
+    // Supports will remain in memory only
+    let supports = [];
 
     const clusterContainer =
         document.getElementById("clusterContainer");
@@ -411,6 +409,7 @@
 
     // -----------------------------------
     // COMMUNITY SUPPORT
+    // TEMPORARY IN-MEMORY SUPPORT
     // -----------------------------------
 
     function toggleSupport(clusterId, button) {
@@ -422,11 +421,6 @@
         } else {
             supports.push(clusterId);
         }
-
-        localStorage.setItem(
-            supportKey,
-            JSON.stringify(supports)
-        );
 
         button.classList.toggle(
             "supported",
