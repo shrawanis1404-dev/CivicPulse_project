@@ -20,21 +20,22 @@
             </p>
 
             <form id="registerForm" novalidate>
-                <!-- Register As -->
-    <div class="form-group">
-        <label for="role">Register As</label>
-        <select id="role" required>
-            <option value="citizen">Citizen</option>
-            <option value="admin">Admin</option>
-        </select>
-    </div>
 
-    <!-- Admin Access Code -->
-    <div class="form-group" id="adminCodeGroup" style="display:none;">
-        <label for="adminCode">Admin Access Code</label>
-        <input type="password" id="adminCode" placeholder="Enter admin access code">
-        <small class="error" id="adminCodeError"></small>
-    </div>
+                <!-- Register As -->
+                <div class="form-group">
+                    <label for="role">Register As</label>
+                    <select id="role" required>
+                        <option value="citizen">Citizen</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+
+                <!-- Admin Access Code -->
+                <div class="form-group" id="adminCodeGroup" style="display:none;">
+                    <label for="adminCode">Admin Access Code</label>
+                    <input type="password" id="adminCode" placeholder="Enter admin access code">
+                    <small class="error" id="adminCodeError"></small>
+                </div>
 
                 <!-- Full Name -->
                 <div class="form-group">
@@ -149,15 +150,15 @@
 
         const message = document.getElementById("message");
         const roleSelect = document.getElementById("role");
-const adminCodeGroup = document.getElementById("adminCodeGroup");
+        const adminCodeGroup = document.getElementById("adminCodeGroup");
 
-roleSelect.addEventListener("change", function() {
-    if (this.value === "admin") {
-        adminCodeGroup.style.display = "block";
-    } else {
-        adminCodeGroup.style.display = "none";
-    }
-});
+        roleSelect.addEventListener("change", function() {
+            if (this.value === "admin") {
+                adminCodeGroup.style.display = "block";
+            } else {
+                adminCodeGroup.style.display = "none";
+            }
+        });
 
         // Show / Hide Password
         function toggleVisibility(input, button) {
@@ -206,7 +207,7 @@ roleSelect.addEventListener("change", function() {
 
             const terms = document.getElementById("terms").checked;
             const role = roleSelect.value;
-const adminCode = document.getElementById("adminCode").value.trim();
+            const adminCode = document.getElementById("adminCode").value.trim();
 
             let isValid = true;
 
@@ -246,47 +247,20 @@ const adminCode = document.getElementById("adminCode").value.trim();
                 showError("termsError", "Please accept the Terms and Conditions.");
                 isValid = false;
             }
+
             // Admin Access Code Validation
-if (role === "admin" && adminCode !== "CIVIC-ADMIN-2026") {
-    showError("adminCodeError", "Invalid Admin Access Code.");
-    isValid = false;
-}
+            if (role === "admin" && adminCode !== "CIVIC-ADMIN-2026") {
+                showError("adminCodeError", "Invalid Admin Access Code.");
+                isValid = false;
+            }
 
             if (!isValid) {
                 return;
             }
 
-            // Get Existing Users
-            const users = JSON.parse(localStorage.getItem("users")) || [];
-
-            // Duplicate Email Check
-            const existingUser = users.find(function(user) {
-                return user.email === email;
-            });
-
-            if (existingUser) {
-                showError("emailError", "Email is already registered!");
-                return;
-            }
-
-            // Create Citizen Account
-            // Create User Account
-                const newUser = {
-                 name: name,
-                 email: email,
-                 password: pass,
-                 role: role
-              };
-
-            users.push(newUser);
-
-            // Save User
-            localStorage.setItem("users", JSON.stringify(users));
-            localStorage.setItem("lastRegisteredEmail", email);
-
-            alert("Account created successfully!");
-
-            window.location.href = "login.html";
+            // Registration Success Message
+            
+            message.style.color = "green";
 
         });
 
