@@ -23,7 +23,7 @@
 
     <div class="header-buttons">
 
-        <!-- Register: visible when logged out -->
+        <!-- Register Button -->
         <a href="register.html" class="register-btn" id="registerBtn">
             <svg width="17" height="17" viewBox="0 0 24 24"
                  fill="none" stroke="currentColor" stroke-width="2">
@@ -34,7 +34,7 @@
             Register
         </a>
 
-        <!-- User profile and Logout: visible after login -->
+        <!-- User Profile and Logout -->
         <div class="user-section" id="userSection" style="display: none;">
 
             <div class="user-profile">
@@ -174,7 +174,7 @@
                 </svg>
                 <span>In progress</span>
             </div>
-            <h2>0</h2>
+            <h2 id="inProgress">0</h2>
         </div>
 
         <div class="stat">
@@ -184,7 +184,7 @@
                 </svg>
                 <span>Resolved</span>
             </div>
-            <h2>0</h2>
+            <h2 id="resolved">0</h2>
         </div>
 
     </section>
@@ -258,7 +258,7 @@
                     <svg viewBox="0 0 24 24">
                         <path d="m5 12 5 5L20 7"/>
                     </svg>
-                    <h2>0</h2>
+                    <h2 id="resolvedTotal">0</h2>
                     <small>issues resolved</small>
                 </div>
 
@@ -271,69 +271,52 @@
 </main>
 
 <script>
+
     // ==============================
     // USER LOGIN AND LOGOUT
     // ==============================
 
     const registerBtn = document.getElementById("registerBtn");
     const userSection = document.getElementById("userSection");
-    const userName = document.getElementById("userName");
-    const userIcon = document.getElementById("userIcon");
-    const logoutBtn = document.getElementById("logoutBtn");
 
-    const loggedInUser = JSON.parse(
-        localStorage.getItem("loggedInUser")
-    );
-
-    if (loggedInUser) {
-
-        // Hide Register button
-        registerBtn.style.display = "none";
-
-        // Show user profile and logout
-        userSection.style.display = "flex";
-
-        // Display user's name
-        userName.textContent = loggedInUser.name;
-
-        // Display first letter of user's name
-        userIcon.textContent =
-            loggedInUser.name.charAt(0).toUpperCase();
-
-    } else {
-
-        // Show Register button
-        registerBtn.style.display = "flex";
-
-        // Hide user profile and logout
-        userSection.style.display = "none";
-    }
-
-    // Logout
-    logoutBtn.addEventListener("click", function() {
-
-        localStorage.removeItem("loggedInUser");
-
-        alert("Logged out successfully!");
-
-        window.location.href = "index.html";
-
-    });
+    // Backend authentication will be connected later.
+    // Until then, show Register button.
+    registerBtn.style.display = "flex";
+    userSection.style.display = "none";
 
 
     // ==============================
-    // EXISTING COMPLAINTS FUNCTIONALITY
+    // COMPLAINTS DASHBOARD
     // ==============================
 
-    let complaints =
-        JSON.parse(localStorage.getItem("complaints")) || [];
+    // Complaints will be fetched from the backend later.
+    const complaints = [];
 
+    // Total complaints
     document.getElementById("total").innerText =
         complaints.length;
 
+    // Under review complaints
     document.getElementById("review").innerText =
         complaints.filter(c => c.status === "Under review").length;
 
+    // In progress complaints
+    document.getElementById("inProgress").innerText =
+        complaints.filter(c => c.status === "In progress").length;
+
+    // Resolved complaints
+    const resolvedCount = complaints.filter(
+        c => c.status === "Resolved"
+    ).length;
+
+    document.getElementById("resolved").innerText =
+        resolvedCount;
+
+    document.getElementById("resolvedTotal").innerText =
+        resolvedCount;
+
+
+    // Recent complaints
     if (complaints.length > 0) {
 
         let latest = complaints[complaints.length - 1];
@@ -343,7 +326,16 @@
             <p>${latest.id} · Map pin saved</p>
             <span class="status">${latest.status}</span>
         `;
+
+    } else {
+
+        document.getElementById("recent").innerHTML = `
+            <h4>No complaints yet</h4>
+            <p>Report an issue to see it here.</p>
+        `;
+
     }
+
 </script>
 
 </body>
